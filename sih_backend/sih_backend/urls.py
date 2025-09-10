@@ -28,6 +28,17 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/register/', views.register_user),
     path('api/login/', views.login_user),
+    path('api/logout/', views.logout_user, name='logout-user'),
     path('api/protected/', views.protected_view),
-
+    
+    # Password reset URLs
+    path('api/forgot-password/', views.forgot_password_request, name='forgot-password-request'),
+    path('api/reset-password/', views.forgot_password_confirm, name='forgot-password-confirm'),
+    path('api/validate-reset-token/', views.validate_reset_token, name='validate-reset-token'),
+    
+    path('resume/scan/', views.resume_scan, name='resume-scan'),
+    path('api/recommend-project/', views.recommend_project, name='recommend-project'),
+    path('api/internships/', views.top_internships, name='top-internships'),
+    path('api/candidates/', views.show_candidates, name='show-candidates'),
 ]
+

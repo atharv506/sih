@@ -1,30 +1,444 @@
 
-POST http://127.0.0.1:8000/api/register/
-Content-Type: application/json
+# SIH Backend API Testing
+# Make sure your Django server is running: python manage.py runserver
+
+### Variables for reuse
+@baseUrl = http://127.0.0.1:8000
+@contentType = application/json
+
+#########################################
+# 1. USER REGISTRATION
+#########################################
+POST {{baseUrl}}/api/register/
+Content-Type: {{contentType}}
 
 {
-  "username": "atharv_student",
-  "email": "student@example.com",
-  "password": "pass1234",
+  "username": "test_student_new",
+  "email": "teststudent@example.com",
+  "password": "testpass123",
   "user_type": "student",
-  "student_college": "IIT Delhi"
+  "student_college": "MIT"
 }
+
+### Register Company User
+POST {{baseUrl}}/api/register/
+Content-Type: {{contentType}}
+
+{
+  "username": "test_company",
+  "email": "company@example.com",
+  "password": "companypass123",
+  "user_type": "company"
+}
+
 ###
-POST http://127.0.0.1:8000/api/login/
-Content-Type: application/json
+
+#########################################
+# 2. USER LOGIN
+#########################################
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
 
 {
   "username": "atharv_student",
   "password": "pass1234"
 }
-###
-GET http://127.0.0.1:8000/api/protected/
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzU2ODMzMzQyLCJpYXQiOjE3NTY4MzMwNDIsImp0aSI6ImM1NGUzMjFlYmYzYzRlYTZiNzZmYTE1MTA3MmE1OGM5IiwidXNlcl9pZCI6IjIifQ.Vcc0rt-bp_1qoYpj4jzBwH0nZpoeAp838ZoLHHoWMro
 
-###
-POST http://127.0.0.1:8000/api/token/refresh/
-Content-Type: application/json
+### Company Login (for company-specific endpoints)
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
 
 {
-  "refresh": "<refresh_token>"
+  "username": "test_company",
+  "password": "companypass123"
 }
+
+### Store the access tokens from login responses
+# Copy the access token from student login response and update the @token variable below
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzU3NDA5ODMyLCJpYXQiOjE3NTc0MDk1MzIsImp0aSI6ImVjMDZkM2NiOTg1MDRiOGE5MWExYjAzYjhjMTY5NzI1IiwidXNlcl9pZCI6Mn0.r5q3F1u6oZcKtjbzlYmrZpbCXVCdJmT9mlBs0_vGcjQ
+
+# Copy the access token from company login response and update the @companyToken variable below
+@companyToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzU3NDA5MTA5LCJpYXQiOjE3NTc0MDg4MDksImp0aSI6ImRmZDc2NDdjYTg5NTQ3MmJiY2MwYzIwZWE5NDdjOWMyIiwidXNlcl9pZCI6NH0.7zyVzSmuO-QiYkhvOZjc03k2X2x0yhm_PY3mnfNezak
+#refresh token 
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc1NzQ5NTkzMiwiaWF0IjoxNzU3NDA5NTMyLCJqdGkiOiJkMWY0NmY2MDFmZDM0NmM1YjExYTdmOWE1OWYwZDhiZiIsInVzZXJfaWQiOjJ9.-1MAJYZ3d9YAIdJQwvUa-xwlHB1McmMz5wE8FOynKUI
+#########################################
+# 3. PROTECTED VIEW (Test Authentication)
+#########################################
+GET {{baseUrl}}/api/protected/
+Authorization: Bearer {{token}}
+
+###
+
+#########################################
+# 4. RESUME SCAN (File Upload)
+#########################################
+POST {{baseUrl}}/resume/scan/
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="resume"; filename="sample_resume.pdf"
+Content-Type: application/pdf
+
+< ./sample_resume.pdf
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Alternative: Resume scan without file (to test error handling)
+POST {{baseUrl}}/resume/scan/
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{}
+
+###
+
+#########################################
+# 5. PROJECT RECOMMENDATIONS (by skills) 
+# NOTE: This endpoint needs to be added to urls.py
+#########################################
+POST {{baseUrl}}/api/recommend-project/
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "skills": ["python", "django", "machine learning", "react"]
+}
+
+###
+
+#########################################
+# 6. PROJECT ANALYSIS (by project details)
+# NOTE: This endpoint needs to be added to urls.py  
+#########################################
+POST {{baseUrl}}/api/recommend-project/
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "project_details": "I built a web application using Django and React. It has user authentication, a dashboard, and basic CRUD operations. The frontend communicates with the backend via REST APIs. I deployed it on Heroku with a PostgreSQL database."
+}
+
+###
+
+#########################################
+# 7. TOP INTERNSHIPS
+#########################################
+GET {{baseUrl}}/api/internships/
+Authorization: Bearer {{token}}
+
+###
+
+#########################################
+# 8. SHOW CANDIDATES (Company Dashboard)
+# NOTE: Only works for company user type - use @companyToken
+#########################################
+POST {{baseUrl}}/api/candidates/
+Authorization: Bearer {{companyToken}}
+Content-Type: {{contentType}}
+
+{
+  "required_skills": "react, typescript, sql"
+}
+
+### Show candidates without skill filter
+POST {{baseUrl}}/api/candidates/
+Authorization: Bearer {{companyToken}}
+Content-Type: {{contentType}}
+
+{}
+
+### Show candidates with different skills
+POST {{baseUrl}}/api/candidates/
+Authorization: Bearer {{companyToken}}
+Content-Type: {{contentType}}
+
+{
+  "required_skills": "python, ml, sql"
+}
+
+###
+
+#########################################
+# 9. LOGOUT (JWT Blacklist refresh token)
+#########################################
+# 1) Login to obtain tokens (student or company)
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
+
+{
+  "username": "atharv_student",
+  "password": "pass1234"
+}
+
+### Copy the tokens from previous response
+@logout_access = REPLACE_WITH_ACCESS_TOKEN
+@logout_refresh = REPLACE_WITH_REFRESH_TOKEN
+
+### Happy path: Logout with valid refresh token
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "{{logout_refresh}}"
+}
+
+### Missing refresh token
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{}
+
+### Invalid/blacklisted refresh token
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "invalid_or_blacklisted_token"
+}
+
+#########################################
+# ADDITIONAL TEST CASES
+#########################################
+
+### Test login with wrong credentials
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
+
+{
+  "username": "wrong_user",
+  "password": "wrong_pass"
+}
+
+###
+
+### Test protected endpoint without token
+GET {{baseUrl}}/api/protected/
+
+###
+
+### Test project recommendation with invalid data
+POST {{baseUrl}}/api/recommend-project/
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "invalid_field": "some_value"
+}
+
+###
+
+### Test registration with existing username
+POST {{baseUrl}}/api/register/
+Content-Type: {{contentType}}
+
+{
+  "username": "atharv_student",
+  "email": "duplicate@example.com",
+  "password": "pass123",
+  "user_type": "student",
+  "student_college": "Some College"
+}
+
+###
+
+### Test registration with missing fields
+POST {{baseUrl}}/api/register/
+Content-Type: {{contentType}}
+
+{
+  "username": "incomplete_user",
+  "email": "incomplete@example.com"
+}
+
+###
+
+#########################################
+# ADMIN ENDPOINTS (if needed)
+#########################################
+
+### Django Admin (if you want to test admin access)
+GET {{baseUrl}}/admin/
+
+###
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc1NzQ5NTkzMiwiaWF0IjoxNzU3NDA5NTMyLCJqdGkiOiJkMWY0NmY2MDFmZDM0NmM1YjExYTdmOWE1OWYwZDhiZiIsInVzZXJfaWQiOjJ9.-1MAJYZ3d9YAIdJQwvUa-xwlHB1McmMz5wE8FOynKUI"
+}
+
+###
+
+#########################################
+# 10. FORGOT PASSWORD FUNCTIONALITY
+#########################################
+
+### Step 1: Request Password Reset (Valid Email)
+POST {{baseUrl}}/api/forgot-password/
+Content-Type: {{contentType}}
+
+{
+    "email": "teststudent@example.com"
+}
+
+###
+
+### Step 2: Request Password Reset (Non-existent Email - should still return success)
+POST {{baseUrl}}/api/forgot-password/
+Content-Type: {{contentType}}
+
+{
+    "email": "nonexistent@example.com"
+}
+
+###
+
+### Step 3: Request Password Reset (Missing Email)
+POST {{baseUrl}}/api/forgot-password/
+Content-Type: {{contentType}}
+
+{
+}
+
+###
+
+### Step 4: Request Password Reset (Empty Email)
+POST {{baseUrl}}/api/forgot-password/
+Content-Type: {{contentType}}
+
+{
+    "email": ""
+}
+
+###
+
+### Step 5: Validate Reset Token (Replace with actual values from console email)
+# After requesting password reset, check Django console for reset link
+# Extract uid and token from the link and replace below
+@reset_uid = 6615411211424068682
+@reset_token = REPLACE_WITH_TOKEN_FROM_EMAIL_CONSOLE
+
+POST {{baseUrl}}/api/validate-reset-token/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "token": "{{reset_token}}"
+}
+
+###
+
+### Step 6: Reset Password (Valid)
+POST {{baseUrl}}/api/reset-password/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "token": "{{reset_token}}",
+    "new_password": "mynewpassword123",
+    "confirm_password": "mynewpassword123"
+}
+
+###
+
+### Step 7: Test Login with New Password (after successful reset)
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
+
+{
+    "username": "test_student_new",
+    "password": "mynewpassword123"
+}
+
+###
+
+### Step 8: Test Login with Old Password (should fail)
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
+
+{
+    "username": "test_student_new",
+    "password": "testpass123"
+}
+
+###
+
+#########################################
+# FORGOT PASSWORD ERROR CASES
+#########################################
+
+### Reset Password with Mismatched Passwords
+POST {{baseUrl}}/api/reset-password/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "token": "{{reset_token}}",
+    "new_password": "password123",
+    "confirm_password": "differentpassword"
+}
+
+###
+
+### Reset Password with Weak Password
+POST {{baseUrl}}/api/reset-password/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "token": "{{reset_token}}",
+    "new_password": "weak",
+    "confirm_password": "weak"
+}
+
+###
+
+### Reset Password with Missing Fields
+POST {{baseUrl}}/api/reset-password/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "new_password": "password123",
+    "confirm_password": "password123"
+}
+
+###
+
+### Reset Password with Invalid Token
+POST {{baseUrl}}/api/reset-password/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}",
+    "token": "invalid-token-123",
+    "new_password": "password123",
+    "confirm_password": "password123"
+}
+
+###
+
+### Validate Token with Missing Fields
+POST {{baseUrl}}/api/validate-reset-token/
+Content-Type: {{contentType}}
+
+{
+    "uid": "{{reset_uid}}"
+}
+
+###
+
+### Validate Token with Invalid UID Format
+POST {{baseUrl}}/api/validate-reset-token/
+Content-Type: {{contentType}}
+
+{
+    "uid": "invalid-uid-format",
+    "token": "some-token"
+}
+
+###

@@ -1,0 +1,97 @@
+# LOGOUT ENDPOINT TESTING EXAMPLE
+# Complete workflow demonstrating JWT logout with token blacklisting
+
+### Variables
+@baseUrl = http://127.0.0.1:8000
+@contentType = application/json
+
+#########################################
+# STEP 1: LOGIN TO GET TOKENS
+#########################################
+POST {{baseUrl}}/api/login/
+Content-Type: {{contentType}}
+
+{
+  "username": "atharv_student",
+  "password": "pass1234"
+}
+
+# Expected Response:
+# {
+#   "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+#   "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+#   "user_type": "student"
+# }
+
+### Copy tokens from above response
+@logout_access = COPY_ACCESS_TOKEN_HERE
+@logout_refresh = COPY_REFRESH_TOKEN_HERE
+
+#########################################
+# STEP 2: USE ACCESS TOKEN (Verify it works)
+#########################################
+GET {{baseUrl}}/api/protected/
+Authorization: Bearer {{logout_access}}
+
+# Expected: {"message": "Hello atharv_student, you are logged in as student!"}
+
+#########################################
+# STEP 3: LOGOUT (Blacklist refresh token)
+#########################################
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "{{logout_refresh}}"
+}
+
+# Expected: {"message": "Logged out successfully"}
+
+#########################################
+# STEP 4: TRY TO USE BLACKLISTED TOKEN
+#########################################
+# This should fail because the refresh token is blacklisted
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "{{logout_refresh}}"
+}
+
+# Expected: Error indicating token is blacklisted/invalid
+
+#########################################
+# ERROR CASE TESTS
+#########################################
+
+### Missing refresh token
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{}
+
+# Expected: {"error": "'refresh'"}
+
+### Invalid refresh token
+POST {{baseUrl}}/api/logout/
+Authorization: Bearer {{logout_access}}
+Content-Type: {{contentType}}
+
+{
+  "refresh": "invalid_token_example"
+}
+
+# Expected: {"error": "Token is invalid"}
+
+### No Authorization header
+POST {{baseUrl}}/api/logout/
+Content-Type: {{contentType}}
+
+{
+  "refresh": "{{logout_refresh}}"
+}
+
+# Expected: 401 Unauthorized
